@@ -12,8 +12,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Create Next App",
-  description: "Rafaella Vitoria",
+  title: "Rafaella Vitoria",
 };
 
 export default function RootLayout({ children }) {
