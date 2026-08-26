@@ -1,50 +1,35 @@
 'use client';
 import { useState } from 'react'
-import HoverUnderline from "./components/HoverUnderline";
+import { AnimatedTabsHover } from "./components/AnimatedTabsHover";
 import MagneticButton from "./components/MagneticButton";
-import MouseGlow from "./components/Mouseglow";
 import MagneticCard from "./components/MagneticCard";
 import { TextScramble } from "./components/TextScramble";
 import { OrbitingCircles } from "./components/OrbitingCircles";
 import { FaReact, FaGitAlt, FaGithub } from "react-icons/fa";
-import { SiNextdotjs, SiTailwindcss, SiJavascript } from "react-icons/si";
+import { SiNextdotjs, SiTailwindcss, SiJavascript, SiRclone } from "react-icons/si";
+import PageBackground from './components/PageBackground';
 
 function App() {
   const [count, setCount] = useState(0)
   return (
-    <div className="bg-radial from-[#180427] from-40% to-[#000000]"> {/* tag pai */}
-        <MouseGlow>
-            <header className="px-[4%] flex box-border justify-center h-14">
-                <div className="my-8 py-2 px-10 z-50 font-medium border-primary border rounded-3xl backdrop-blur-md fixed max-w-7xl flex items-center justify-between gap-15 my-5">
-                        {/* menu desktop */}
+    <div className="relative"> {/* tag pai */}
+        <PageBackground />
+            <div className='relativez-10'>
+                <header className="px-[4%] flex box-border justify-center h-14">
+                    <div className="my-8 py-2 px-10 z-50 font-medium border-primary border rounded-3xl backdrop-blur-md fixed max-w-7xl flex items-center justify-between gap-15 my-5">
+                    {/* menu desktop */}
                         <nav className="">
-                            <ul className="flex gap-15 list-none">
-                                <li className="inline-block no-underline">
-                                    <HoverUnderline href="">Início</HoverUnderline>
-                                </li>
-                                <li className="inline-block">
-                                    <HoverUnderline href="#sobre">Sobre</HoverUnderline>
-                                </li>
-                                <li className="inline-block">
-                                    <HoverUnderline href="#especialidades">Especialidades</HoverUnderline>
-                                </li>
-                                <li className="inline-block">
-                                    <HoverUnderline href="#projetos">Projetos</HoverUnderline>
-                                </li>
-                            </ul>
+                            <AnimatedTabsHover></AnimatedTabsHover>
                         </nav>
-                        {/* botão de contato */}
-                        <div className="px-4 rounded-md">    
-                            <HoverUnderline href="#projetos">Contatos</HoverUnderline>
-                        </div> {/* fechando botao de contato */}
-                </div>
-            </header>
+                    </div>
+                </header>
+            </div>
             <main>
                 {/* topo do site */}
                 <section className="topo-do-site text-primary pt-16 pb-30 px-4">
                         <div className="flex flex-col items-center justify-center text-center">
                             <h3 className="font-poppins items-center justfy-center text-offwhite mb-8 mt-8 text-2xl">OLÁ SOU</h3>
-                            <h1 className="p-10 text-8xl leading-10 font-archivoblack text-transparent bg-clip-text bg-linear-to-r from-primary via-purple-300 to-primary m-4">
+                            <h1 className="p-10 text-8xl leading-10 font-archivoblack text-transparent bg-clip-text bg-linear-to-r from-primary via-offwhite to-primary m-4">
                             RAFAELLA VITORIA
                             </h1>
                             <div className="h2 my-6">
@@ -110,7 +95,7 @@ function App() {
                 </section>
                 {/* especialidades */}
                 <section id="especialidades" className="bg-radial from-dark to-black py-10">
-                    <TextScramble className="text-offwhite font-archivoblack text-5xl font-medium text-center pt-25 pb-1">MINHAS ESPECIALIDADES</TextScramble>
+                    <TextScramble className="text-offwhite font-archivoblack text-5xl font-medium text-center pt-25 pb-5">MINHAS ESPECIALIDADES</TextScramble>
                     <div className="relative h-125 w-full overflow-hidden flex items-center justify-center">
                     <OrbitingCircles>
                         <FaReact className="text-[#61dafb] size-15"></FaReact>
@@ -125,27 +110,13 @@ function App() {
                     </div>
                 </section>
                 {/* contato */}
-                <section id="projetos" className="bg-black h-125">
-                    <div className="">
-                        <h2 className="text-offwhite font-archivoblack text-5xl text-center pt-35">PROJETOS</h2>
-                    </div>
-                    <div className="border-2 border-primary mt-20 ml-20 mr-200">
-                        <h3 className="text-offwhite text-4xl text-center pt-10 pb-30">1</h3>
-                    </div>
-                    <div className="border-2 border-primary mt-20 ml-20 mr-200">
-                        <h3 className="text-offwhite text-4xl text-center pt-10 pb-50">1</h3>
-                    </div>
-                    <div className="border-2 border-primary mt-20 ml-20 mr-200">
-                        <h3 className="text-offwhite text-4xl text-center pt-10 pb-50">1</h3>
-                    </div>
+                <section id="projetos" className="bg-black h-screen">
                 </section>
-                <MouseGlow>
-                    <section id="contato" className='h-125'>
+                <section id="contato" className='h-125'>
 
-                    </section>
-                </MouseGlow>
+                </section>
             </main>
-        </MouseGlow>
+        {/* </MouseGlow> */}
     </div>
     )
 }
