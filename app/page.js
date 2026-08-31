@@ -15,7 +15,7 @@ function App() {
     <div className="relative"> {/* tag pai */}
         <PageBackground />
             <div className='relativez-10'>
-                <header className="px-[4%] flex box-border justify-center h-14">
+                <header id="inicio" className="px-[4%] flex box-border justify-center h-14">
                     <div className="my-8 py-2 px-10 z-50 font-medium border-primary border rounded-3xl backdrop-blur-md fixed max-w-7xl flex items-center justify-between gap-15 my-5">
                     {/* menu desktop */}
                         <nav className="">
@@ -111,6 +111,39 @@ function App() {
                 </section>
                 {/* contato */}
                 <section id="projetos" className="bg-black h-screen">
+                    <div className="bg-dark border border-primary border-rounded rounded-4xl text-offwhite mx-35 mt-60">
+                        <img src="imagens/imagemtemporaria.png" className="h-80 px-80 mt-2">
+                        </img>
+                        <div className="pl-12">
+                            <h3 className="text-4xl pt-10">Site Portfolio</h3>
+                            <p className="">
+                            11111111111111111111111111111111111111111111111111111111111111
+                            </p>
+                            <div className="flex gap-4 py-6  text-primary">
+                                <span className="border border-primary border-rounded rounded-2xl bg-dark py-1 px-4">React</span>
+                                <span className="border border-primary border-rounded rounded-2xl bg-dark py-1 px-4">Next.js</span>
+                                <span className="border border-primary border-rounded rounded-2xl bg-dark py-1 px-4">Vite</span>
+                                <span className="border border-primary border-rounded rounded-2xl bg-dark py-1 px-4">Tailwind CSS</span>
+                            </div>
+                            <a href="#" className="border-rounded rounded-2xl bg-primary py-1 px-5 text-dark">GitHub</a>
+                            <div className="">
+                                <h5><i className=""></i> 1</h5>
+                                <p>111111111111111111111111111111111111111111111111111111111111111111111111111111111111</p>
+                                <h5><i className=""></i> Architecture</h5>
+                                <ul>
+                                    <li>1111111111111111111111111111111111</li>
+                                    <li>1111111111111111111111</li>
+                                </ul>
+                                <h5><i className=""></i> 1</h5>
+                                <p>111111111111111111111111111111111111111111111111111111111111111111111111111111111111</p>
+                                <h5><i className=""></i> Architecture</h5>
+                                <ul>
+                                    <li>1111111111111111111111111111111111</li>
+                                    <li>1111111111111111111111</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
                 </section>
                 <section id="contato" className='h-125'>
 
