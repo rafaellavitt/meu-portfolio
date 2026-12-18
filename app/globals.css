@@ -1,20 +1,68 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Poppins:wght@300;400;500&display=swap');
 @import "tailwindcss";
+@import "@fontsource/redaction-35/400.css";
+@import "@fontsource/redaction-35/400-italic.css";
+@import "@fontsource-variable/scoutie-sans";
 @theme {
-  --font-poppins: "Poppins", sans-serif;
-  --font-archivoblack: "Archivo Black", sans-serif;
-  --font-montserrat: "Montserrat", sans-serif;
-  --color-offwhite: #f1f1f1;
-  --color-primary: #1a3a3e;
-  --color-dark: #0a0a0c;
+  /* fontes: Redaction 35 (só peso 400) em títulos e números; Scoutie Sans no resto */
+  --font-display: "Redaction 35", Georgia, serif;
+  --font-body: "Scoutie Sans Variable", system-ui, sans-serif;
+
+  /* paleta do site: 60% fundo, 30% off-white, 10% verde (verde só em ações/interativos) */
+  --color-bg: #0c0c0b;
+  --color-card: #161615;
+  --color-card-2: #1d1d1b;
+  --color-line: #2c2b29;
+  --color-ink: #e6e1d8;
+  --color-muted: #9a968e;
+  --color-accent: #8cc21f;
+  --color-accent-hover: #a3d93a;
+  --color-on-accent: #111110;
+
+  --animate-hero-ping: hero-ping 1.8s ease-out infinite;
+  @keyframes hero-ping {
+    to { transform: scale(3.4); opacity: 0; }
+  }
 }
 
 @layer base {
   body {
-    @apply h-screen font-poppins font-light; 
+    @apply h-screen font-body font-normal bg-bg text-ink;
+    color-scheme: dark;
   }
+  /* inputs e botões não herdam a fonte por padrão */
+  button, input, select, textarea {
+    font-family: var(--font-body);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+  h1 {
+    font-size: clamp(50px, 6.6vw, 98px);
+    line-height: .98;
+    letter-spacing: -.02em;
+  }
+  h2 {
+    line-height: 1;
+    letter-spacing: -.01em;
+  }
+}
+
+/* números de destaque (ex.: "3º", "ADS") */
+@utility stat-number {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(48px, 5.4vw, 72px);
+  line-height: 1;
+}
+
+/* rótulos pequenos em maiúsculas */
+@utility label-caps {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
 }
 
 @keyframes typing {

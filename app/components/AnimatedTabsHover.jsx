@@ -13,7 +13,7 @@ export function AnimatedTabsHover() {
     <div className='flex flex-row'>
       <AnimatedBackground
         defaultValue={TABS[0].label}
-        className='rounded-lg bg-offwhite dark:bg-primary/50'
+        className='rounded-lg bg-card-2'
         transition={{
           type: 'spring',
           bounce: 0.2,
@@ -26,7 +26,7 @@ export function AnimatedTabsHover() {
             key={tab.label}
             data-id={tab.label}
             href={tab.href}
-            className='select-none px-8 py-0.5 text-zinc-600 transition-colors duration-300 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50'
+            className='select-none px-8 py-0.5 text-muted transition-colors duration-300 hover:text-ink'
           >
             {tab.label}
           </a>
