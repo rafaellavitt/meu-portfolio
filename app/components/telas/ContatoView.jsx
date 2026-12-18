@@ -1,197 +1,274 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import { FINE, REDUCED, magnet, matches, onFrame, pointer, useCanvasLoop, useReveal } from '@/lib/motion';
+import { useEffect, useId, useRef, useState } from 'react';
+import { FiMail } from 'react-icons/fi';
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { useReveal } from '@/lib/motion';
 import { enviarContato } from '@/lib/contato';
-import { Lab } from './Kit';
 
 const EMAIL = 'rafaellagodoy100@gmail.com';
-const ASSUNTOS = ['Vaga de estágio', 'Projeto', 'Só dizer oi'];
+const ASSUNTOS = ['Vaga de estágio', 'Projeto', 'Dúvida', 'Só dizer oi'];
+const MAX = 1000;
+const VAZIO = { nome: '', email: '', assunto: ASSUNTOS[0], mensagem: '', _gotcha: '' };
 
-// Linhas de onda que sobem perto do cursor.
-function drawWaves(x, W, H, t, c) {
-  const r = c.getBoundingClientRect(), mx = (pointer.x - r.left) / W;
-  for (let k = 0; k < 6; k++) {
-    x.beginPath();
-    for (let i = 0; i <= 80; i++) {
-      const u = i / 80, bump = Math.exp(-((u - mx) ** 2) / .02) * 50;
-      const py = H * (.25 + k * .1) + Math.sin(u * 8 + t * .001 + k) * 14 - bump;
-      i ? x.lineTo(u * W, py) : x.moveTo(u * W, py);
-    }
-    x.strokeStyle = `rgba(140,194,31,${.08 + k * .03})`;
-    x.lineWidth = 1;
-    x.stroke();
-  }
-}
+// Mensagens que explicam como corrigir, não só o que está errado.
+const REGRAS = {
+  nome(v) {
+    const t = v.trim();
+    if (!t) return 'Diga como você se chama.';
+    if (t.length < 2) return 'Escreva pelo menos 2 letras.';
+    return '';
+  },
+  email(v) {
+    const t = v.trim();
+    if (!t) return 'Informe seu e-mail para eu poder responder.';
+    if (/\s/.test(t)) return 'Tire os espaços do e-mail.';
+    if (!t.includes('@')) return 'Falta o @. Ex.: ana@empresa.com';
+    const [antes, depois] = t.split('@');
+    if (!antes) return 'Falta o nome antes do @. Ex.: ana@empresa.com';
+    if (!depois) return 'Falta o domínio. Ex.: ana@empresa.com';
+    if (!/^[^@.]+(\.[^@.]+)+$/.test(depois)) return 'Falta a terminação do domínio, como .com. Ex.: ana@empresa.com';
+    return '';
+  },
+  mensagem(v) {
+    const t = v.trim();
+    if (!t) return 'Escreva sua mensagem.';
+    if (t.length < 10) return 'Conte um pouco mais: pelo menos 10 caracteres.';
+    return '';
+  },
+};
 
-function Letras({ txt }) {
-  return [...txt].map((c, i) => <span key={i} className="t-wv">{c}</span>);
-}
+const card = 't-rise t-rise-24 relative rounded-[28px] border border-line bg-card p-10 max-[600px]:p-6';
+const field = 'block w-full rounded-[14px] border border-field-border bg-field px-4 py-[15px] text-base text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#85827b] focus:border-accent focus:ring-4 focus:ring-[rgba(140,194,31,.15)] aria-invalid:border-error aria-invalid:focus:ring-[rgba(240,138,116,.15)]';
 
-function Titulo({ as: Tag = 'h1' }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (matches(REDUCED) || !matches(FINE)) return;
-    const ls = [...ref.current.querySelectorAll('.t-wv')];
-    return onFrame(() => {
-      const top = ref.current.getBoundingClientRect();
-      if (top.bottom < 0 || top.top > window.innerHeight) return;
-      ls.forEach((w) => {
-        const r = w.getBoundingClientRect();
-        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        const f = Math.max(0, 1 - Math.hypot(pointer.x - cx, pointer.y - cy) / 260);
-        w.style.transform = f ? `translateY(${-f * 28}px) rotate(${(pointer.x - cx) * f * .04}deg)` : '';
-      });
-    });
-  }, []);
+function IconeErro() {
   return (
-    <Tag ref={ref} aria-label="Bora conversar?" className="text-[clamp(56px,15vw,240px)] leading-[.86] tracking-[-.035em]">
-      <span aria-hidden="true">
-        <Letras txt="Bora" /><br />
-        <em className="italic"><span className="text-accent"><Letras txt="conversar?" /></span></em>
-      </span>
-    </Tag>
+    <svg className="mt-0.5 size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" />
+    </svg>
   );
 }
 
-function Email() {
-  const [msg, setMsg] = useState('clique para copiar');
-  const [ok, setOk] = useState(false);
-  const timer = useRef(0);
-  const copiar = async () => {
-    try { await navigator.clipboard.writeText(EMAIL); setMsg('copiado ✓'); }
-    catch { setMsg('selecione e copie'); }
-    setOk(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => { setMsg('clique para copiar'); setOk(false); }, 2000);
-  };
-  useEffect(() => () => clearTimeout(timer.current), []);
-  return (
-    <div className="mt-17.5 flex flex-wrap items-center justify-between gap-5 border-y border-line py-7.5">
-      <button type="button" onClick={copiar} data-cursor="Copiar" aria-label={`Copiar o e-mail ${EMAIL}`} className="t-mail pb-1.5 text-left font-display text-[clamp(22px,4vw,56px)] tracking-[-.01em] break-all">
-        {EMAIL}
-      </button>
-      <small role="status" className={`text-sm transition-colors ${ok ? 'text-accent' : 'text-muted'}`}>{msg}</small>
-    </div>
-  );
+function Erro({ id, msg }) {
+  if (!msg) return null;
+  return <p id={id} className="mt-2 flex gap-1.5 text-sm text-error"><IconeErro />{msg}</p>;
 }
 
-function validar(v) {
-  const e = {};
-  if (v.nome.trim().length < 2) e.nome = 'Diga como você se chama.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = 'Confira o e-mail, ele parece incompleto.';
-  if (v.mensagem.trim().length < 10) e.mensagem = 'Escreva pelo menos uma frase (10 caracteres).';
-  return e;
-}
+// Ação à direita de cada canal: vira pílula verde quando a linha recebe hover ou foco.
+const acao = 't-lift inline-flex min-h-11 flex-none items-center rounded-full border border-line px-4 text-sm font-semibold text-ink group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent group-focus-within:border-accent group-focus-within:bg-accent group-focus-within:text-on-accent';
 
-function Campo({ id, label, erro, children }) {
+function Canal({ icone, nome, detalhe, children, detalheRef }) {
   return (
-    <div>
-      <div className={`t-fld flex items-baseline gap-5 border-b border-line pt-5.5 pb-3 transition-colors ${erro ? 'err' : ''}`}>
-        <label htmlFor={id} className="w-22.5 flex-none text-[13px] text-muted">{label}</label>
-        {children}
+    <li className="group flex items-center gap-4 border-b border-line py-4.5 first:border-t">
+      <span className="grid size-11 flex-none place-items-center rounded-xl bg-card-2 text-lg text-ink" aria-hidden="true">{icone}</span>
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">{nome}</p>
+        <p ref={detalheRef} className="truncate text-sm text-muted">{detalhe}</p>
       </div>
-      {erro && <p id={id + '-erro'} className="mt-2 text-sm text-[#e8836f]">{erro}</p>}
+      {children}
+    </li>
+  );
+}
+
+function Canais({ Titulo }) {
+  const [copiado, setCopiado] = useState(false);
+  const emailRef = useRef(null);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopiado(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopiado(false), 2000);
+    } catch {
+      // sem permissão: seleciona o texto para a pessoa copiar com Ctrl+C
+      const r = document.createRange();
+      r.selectNodeContents(emailRef.current);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+    }
+  };
+  return (
+    <div className={card}>
+      <p className="inline-flex items-center gap-2.5 rounded-full border border-line px-3.5 py-2 text-sm text-ink">
+        <span className="relative size-2 flex-none rounded-full bg-accent" aria-hidden="true">
+          <span className="absolute inset-0 animate-hero-ping rounded-full bg-accent motion-reduce:animate-none" />
+        </span>
+        Disponível para estágio · início imediato
+      </p>
+      <Titulo className="mt-7 text-[clamp(48px,5.4vw,76px)] leading-[.98] tracking-[-.02em]">
+        Vamos <em className="text-accent italic">conversar?</em>
+      </Titulo>
+      <p className="mt-5 max-w-[440px] text-[17px] leading-[1.6] text-muted">
+        Procuro estágio em desenvolvimento: front-end, mobile, TI ou dados. Remoto ou presencial em Garanhuns, PE.
+      </p>
+      <ul className="mt-9" aria-label="Canais diretos">
+        <Canal icone={<FiMail />} nome="E-mail" detalhe={EMAIL} detalheRef={emailRef}>
+          <button type="button" onClick={copiar} className={acao} aria-label={copiado ? 'E-mail copiado' : `Copiar o e-mail ${EMAIL}`}>
+            {copiado ? 'Copiado ✓' : 'Copiar'}
+          </button>
+        </Canal>
+        <Canal icone={<FaLinkedinIn />} nome="LinkedIn" detalhe="Rafaella Godoi">
+          <a href="https://www.linkedin.com/in/rafaella-godoi-802173356" target="_blank" rel="noopener noreferrer" className={acao} aria-label="Abrir LinkedIn de Rafaella Godoi (abre em nova aba)">
+            Abrir ↗
+          </a>
+        </Canal>
+        <Canal icone={<FaGithub />} nome="GitHub" detalhe="rafaellavitt">
+          <a href="https://github.com/rafaellavitt" target="_blank" rel="noopener noreferrer" className={acao} aria-label="Abrir GitHub rafaellavitt (abre em nova aba)">
+            Abrir ↗
+          </a>
+        </Canal>
+      </ul>
+      <span className="sr-only" aria-live="polite">{copiado ? 'E-mail copiado' : ''}</span>
     </div>
   );
 }
 
-const inputCls = 'min-w-0 flex-1 resize-none bg-transparent text-[22px] text-ink outline-none placeholder:text-[#85827b] max-[520px]:text-lg';
-
-function Formulario() {
-  const [v, setV] = useState({ nome: '', email: '', assunto: ASSUNTOS[0], mensagem: '' });
+function Formulario({ Titulo }) {
+  const uid = useId();
+  const id = (k) => `${uid}-${k}`;
+  const [v, setV] = useState(VAZIO);
   const [erros, setErros] = useState({});
-  const [status, setStatus] = useState('');
-  const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
+  const [enviando, setEnviando] = useState(false);
+  const [toast, setToast] = useState(false);
+  const [falha, setFalha] = useState(false);
+  const toastTimer = useRef(0);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  const checar = (k, valor) => setErros((e) => ({ ...e, [k]: REGRAS[k](valor) }));
+  const mudar = (k) => (e) => {
+    const valor = e.target.value;
+    setV((s) => ({ ...s, [k]: valor }));
+    // depois que o erro apareceu, ele some assim que o campo fica válido
+    if (erros[k] && REGRAS[k]) checar(k, valor);
+  };
+  const aoSair = (k) => () => {
+    if (v[k] || erros[k] !== undefined) checar(k, v[k]);
+  };
+  const aria = (k) => ({ 'aria-invalid': !!erros[k], 'aria-describedby': erros[k] ? id(k + '-erro') : undefined });
+
   const enviar = async (e) => {
     e.preventDefault();
-    const er = validar(v);
-    setErros(er);
-    if (Object.keys(er).length) {
-      setStatus('');
-      document.getElementById('f-' + Object.keys(er)[0])?.focus();
-      return;
-    }
-    setStatus('Enviando…');
+    if (enviando) return;
+    const novos = Object.fromEntries(Object.keys(REGRAS).map((k) => [k, REGRAS[k](v[k])]));
+    setErros(novos);
+    const primeiro = Object.keys(novos).find((k) => novos[k]);
+    if (primeiro) { document.getElementById(id(primeiro))?.focus(); return; }
+    setFalha(false);
+    setToast(false);
+    setEnviando(true);
     const r = await enviarContato(v);
-    setStatus(r.ok ? 'Mensagem enviada. Respondo em breve!' : `O envio ainda não está ligado. Me mande um e-mail: ${EMAIL}`);
+    setEnviando(false);
+    if (r.ok) {
+      setV(VAZIO);
+      setErros({});
+      setToast(true);
+      clearTimeout(toastTimer.current);
+      toastTimer.current = setTimeout(() => setToast(false), 5000);
+    } else {
+      setFalha(true);
+    }
   };
-  const aria = (k) => ({ 'aria-invalid': !!erros[k], 'aria-describedby': erros[k] ? `f-${k}-erro` : undefined });
 
   return (
-    <form id="form-contato" noValidate onSubmit={enviar} className="t-rise" aria-labelledby="form-titulo">
-      <h2 id="form-titulo" className="sr-only">Mandar uma mensagem</h2>
-      <Lab>Ou mande uma mensagem</Lab>
-      <Campo id="f-nome" label="Nome" erro={erros.nome}>
-        <input id="f-nome" name="nome" autoComplete="name" placeholder="Como você se chama?" value={v.nome} onChange={set('nome')} className={inputCls} {...aria('nome')} />
-      </Campo>
-      <Campo id="f-email" label="E-mail" erro={erros.email}>
-        <input id="f-email" name="email" type="email" autoComplete="email" placeholder="voce@empresa.com" value={v.email} onChange={set('email')} className={inputCls} {...aria('email')} />
-      </Campo>
-      <fieldset className="py-5">
-        <legend className="sr-only">Assunto</legend>
-        <div className="flex flex-wrap gap-2">
-          {ASSUNTOS.map((a) => (
-            <label key={a} className="t-pill cursor-pointer">
-              <input type="radio" name="assunto" value={a} checked={v.assunto === a} onChange={set('assunto')} className="sr-only" />
-              <span className="inline-block rounded-full border border-line px-4 py-2.5 text-muted transition-all hover:text-ink">{a}</span>
-            </label>
-          ))}
+    <div className={card}>
+      <div className="pointer-events-none absolute inset-x-6 top-4 z-10 flex justify-center" aria-live="polite">
+        {toast && (
+          <p className="pointer-events-auto rounded-full bg-accent px-5 py-3 text-sm font-semibold text-on-accent shadow-[0_12px_30px_rgba(0,0,0,.4)]">
+            ✓ Mensagem enviada!
+          </p>
+        )}
+      </div>
+      <p className="label-caps text-muted">Formulário</p>
+      <Titulo id={id('titulo')} className="mt-3 text-[clamp(32px,3.2vw,44px)] leading-[1.05] tracking-[-.01em]">Mande uma mensagem</Titulo>
+      <p className="mt-3 text-muted">Leva menos de 1 minuto. Campos com <span aria-hidden="true">*</span> são obrigatórios.</p>
+
+      <form noValidate onSubmit={enviar} aria-labelledby={id('titulo')} className="mt-8 grid gap-5.5">
+        <div className="grid grid-cols-2 gap-4 max-[600px]:grid-cols-1">
+          <div>
+            <label htmlFor={id('nome')} className="mb-2 block text-sm font-semibold">Nome <span className="text-muted" aria-hidden="true">*</span></label>
+            <input id={id('nome')} name="nome" autoComplete="name" required placeholder="Como você se chama?" value={v.nome} onChange={mudar('nome')} onBlur={aoSair('nome')} className={field} {...aria('nome')} />
+            <Erro id={id('nome-erro')} msg={erros.nome} />
+          </div>
+          <div>
+            <label htmlFor={id('email')} className="mb-2 block text-sm font-semibold">E-mail <span className="text-muted" aria-hidden="true">*</span></label>
+            <input id={id('email')} name="email" type="email" inputMode="email" autoComplete="email" required placeholder="voce@empresa.com" value={v.email} onChange={mudar('email')} onBlur={aoSair('email')} className={field} {...aria('email')} />
+            <Erro id={id('email-erro')} msg={erros.email} />
+          </div>
         </div>
-      </fieldset>
-      <Campo id="f-mensagem" label="Mensagem" erro={erros.mensagem}>
-        <textarea id="f-mensagem" name="mensagem" rows={3} placeholder="Conte sobre a vaga ou a ideia…" value={v.mensagem} onChange={set('mensagem')} className={inputCls} {...aria('mensagem')} />
-      </Campo>
-      <button type="submit" className="t-send mt-5.5 inline-flex items-center gap-2.5 rounded-full bg-ink px-6.5 py-4 font-[650] text-on-accent transition-[background,transform] duration-300">
-        Enviar mensagem ↗
-      </button>
-      <p role="status" className="mt-3.5 min-h-5 text-sm text-muted">{status}</p>
-    </form>
+
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">Assunto</legend>
+          <div className="flex flex-wrap gap-2">
+            {ASSUNTOS.map((a) => (
+              <label key={a} className="cursor-pointer">
+                <input type="radio" name="assunto" value={a} checked={v.assunto === a} onChange={mudar('assunto')} className="peer sr-only" />
+                <span className="t-lift inline-flex min-h-11 items-center rounded-full border border-field-border bg-field px-4.5 text-sm text-muted transition-[background,color,border-color,transform] duration-250 hover:text-ink peer-checked:border-accent peer-checked:bg-accent peer-checked:font-semibold peer-checked:text-on-accent peer-focus-visible:ring-4 peer-focus-visible:ring-[rgba(140,194,31,.35)]">
+                  {a}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div>
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+            <label htmlFor={id('mensagem')} className="text-sm font-semibold">
+              Mensagem <span className="text-muted" aria-hidden="true">*</span>{' '}
+              <span className="font-normal text-muted">(conte sobre a vaga ou a ideia)</span>
+            </label>
+            <span id={id('contador')} className="text-sm text-muted tabular-nums">{v.mensagem.length} / {MAX}</span>
+          </div>
+          <textarea
+            id={id('mensagem')} name="mensagem" rows={5} maxLength={MAX} required
+            value={v.mensagem} onChange={mudar('mensagem')} onBlur={aoSair('mensagem')}
+            className={`${field} resize-y`}
+            aria-invalid={!!erros.mensagem}
+            aria-describedby={[erros.mensagem && id('mensagem-erro'), id('contador')].filter(Boolean).join(' ')}
+          />
+          <Erro id={id('mensagem-erro')} msg={erros.mensagem} />
+        </div>
+
+        {/* honeypot: invisível para pessoas, robôs preenchem */}
+        <div className="absolute -left-[9999px] size-px overflow-hidden" aria-hidden="true">
+          <label htmlFor={id('site')}>Não preencha este campo</label>
+          <input id={id('site')} name="_gotcha" tabIndex={-1} autoComplete="off" value={v._gotcha} onChange={mudar('_gotcha')} />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5.5">
+          <p className="text-sm text-muted">Seus dados são usados só para eu te responder.</p>
+          <button
+            type="submit"
+            disabled={enviando}
+            aria-busy={enviando}
+            className="t-lift inline-flex min-h-12 items-center gap-2.5 rounded-full bg-accent px-6 font-semibold text-on-accent hover:bg-accent-hover disabled:cursor-wait disabled:opacity-80 max-[600px]:w-full max-[600px]:justify-center"
+          >
+            {enviando ? (
+              <>
+                <span className="size-4 animate-spin rounded-full border-2 border-on-accent/30 border-t-on-accent" aria-hidden="true" />
+                Enviando…
+              </>
+            ) : 'Enviar mensagem ↗'}
+          </button>
+        </div>
+        <p className="-mt-2 min-h-5 text-right text-sm text-error max-[600px]:text-left" aria-live="polite">
+          {falha ? 'Não consegui enviar agora. Tente de novo ou use o e-mail ao lado.' : ''}
+        </p>
+      </form>
+    </div>
   );
 }
 
 export default function ContatoView({ embed = false }) {
   const root = useRef(null);
-  const canvas = useRef(null);
   useReveal(root);
-  useCanvasLoop(canvas, drawWaves);
-
+  const H1 = embed ? 'h2' : 'h1';
+  const H2 = embed ? 'h3' : 'h2';
   return (
-    <div ref={root}>
-      <section className="relative isolate min-h-140 pt-22.5 pb-10">
-        <canvas ref={canvas} className="absolute inset-y-0 -left-[clamp(16px,3vw,40px)] -z-1 h-full w-[calc(100%+2*clamp(16px,3vw,40px))]" aria-hidden="true" />
-        <Lab className="mb-6.5">Contato</Lab>
-        <Titulo as={embed ? 'h2' : 'h1'} />
-        <button
-          type="button"
-          {...magnet}
-          onClick={() => document.getElementById('f-nome').focus()}
-          data-cursor="Oi!"
-          className="t-mag absolute top-30 right-[4%] grid size-52.5 place-items-center rounded-full bg-accent text-center text-lg font-[650] text-on-accent max-[899px]:relative max-[899px]:top-auto max-[899px]:right-auto max-[899px]:mt-7.5 max-[899px]:size-37.5"
-        >
-          Diga oi ↗
-        </button>
-        <Email />
-      </section>
-
-      <div className="mt-15 grid grid-cols-[7fr_5fr] gap-15 max-[899px]:grid-cols-1">
-        <Formulario />
-        <div className="t-links t-rise">
-          <Lab className="mb-1.5">Redes</Lab>
-          <h2 className="sr-only">Redes</h2>
-          <a href="https://github.com/rafaellavitt" target="_blank" rel="noreferrer" className="flex items-center justify-between border-b border-line py-5.5 font-display text-[32px]">
-            GitHub <span className="font-body text-sm font-medium text-muted">rafaellavitt ↗</span>
-          </a>
-          <a href="https://www.linkedin.com/in/rafaella-godoi-802173356" target="_blank" rel="noreferrer" className="flex items-center justify-between border-b border-line py-5.5 font-display text-[32px]">
-            LinkedIn <span className="font-body text-sm font-medium text-muted">Rafaella Godoi ↗</span>
-          </a>
-          <p className="mt-7.5 flex items-center gap-2.5 text-muted">
-            <i className="relative size-2.25 flex-none rounded-full bg-accent" aria-hidden="true">
-              <span className="absolute inset-0 animate-hero-ping rounded-full bg-accent motion-reduce:animate-none" />
-            </i>
-            Disponível para estágio · Garanhuns, PE · remoto ou presencial
-          </p>
-        </div>
-      </div>
+    <div ref={root} className="grid grid-cols-12 gap-4 pt-12 pb-6 max-[899px]:grid-cols-1">
+      <div className="col-span-5 max-[899px]:col-span-1"><Canais Titulo={H1} /></div>
+      <div className="col-span-7 max-[899px]:col-span-1"><Formulario Titulo={H2} /></div>
     </div>
   );
 }
