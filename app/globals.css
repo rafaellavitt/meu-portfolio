@@ -164,8 +164,6 @@
 /* cartões 3D */
 .t-tilt { transform-style: preserve-3d; transition: transform .25s ease-out, border-color .3s; }
 .t-tilt:hover { border-color: #3d3c38; }
-.t-tilt .t-glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(400px circle at var(--x, 50%) var(--y, 50%), rgba(140,194,31,.16), transparent 60%); opacity: 0; transition: opacity .3s; }
-.t-tilt:hover .t-glare { opacity: 1; }
 
 /* botão magnético */
 .t-mag { transition: transform .5s var(--ease), scale .4s var(--ease), background .3s; }

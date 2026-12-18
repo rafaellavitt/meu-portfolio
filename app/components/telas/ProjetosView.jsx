@@ -91,7 +91,6 @@ function Cartao({ nome, tipo, children, cursor, href }) {
       data-cursor={cursor}
     >
       <div className="absolute inset-0 grid place-items-center overflow-hidden rounded-[26px]">{children}</div>
-      <div className="t-glare" />
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between rounded-b-[26px] bg-linear-to-t from-card from-40% to-transparent px-5.5 pt-14 pb-5">
         <p className="font-display text-[34px] leading-none">{nome}</p>
         <span className="text-[13px] text-muted">{tipo}</span>
