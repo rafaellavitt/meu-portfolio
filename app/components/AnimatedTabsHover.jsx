@@ -1,12 +1,18 @@
 import { AnimatedBackground } from '@/components/motion-primitives/animated-background';
 
 export function AnimatedTabsHover() {
-  const TABS = ['Início', 'Sobre', 'Especialidades', 'Projetos',];
+  const TABS = [
+    {label: 'Início', href: '#inicio'},
+    {label: 'Sobre', href: '#sobre'},
+    {label: 'Especialidades', href: '#especialidades'},
+    {label: 'Projetos', href: '#projetos'},
+    {label: 'Contato', href: '#contato'},
+  ];
 
   return (
     <div className='flex flex-row'>
       <AnimatedBackground
-        defaultValue={TABS[0]}
+        defaultValue={TABS[0].label}
         className='rounded-lg bg-offwhite dark:bg-primary/50'
         transition={{
           type: 'spring',
@@ -15,15 +21,15 @@ export function AnimatedTabsHover() {
         }}
         enableHover
       >
-        {TABS.map((tab, index) => (
-          <button
-            key={index}
-            data-id={tab}
-            type='button'
-            className='px-8 py-0.5 text-zinc-600 transition-colors duration-300 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50'
+        {TABS.map((tab) => (
+          <a
+            key={tab.label}
+            data-id={tab.label}
+            href={tab.href}
+            className='select-none px-8 py-0.5 text-zinc-600 transition-colors duration-300 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50'
           >
-            {tab}
-          </button>
+            {tab.label}
+          </a>
         ))}
       </AnimatedBackground>
     </div>

@@ -1,13 +1,13 @@
 'use client';
 import React from "react"
-import { cn } from "@/lib/utils.js";
+import { cn } from "@/lib/utils";
 
 export function OrbitingCircles({
   className,
   children,
   reverse,
   duration = 15,
-  radius = 180,
+  radius = 200,
   path = true,
   iconSize = 100,
   speed = 1,
@@ -23,7 +23,7 @@ export function OrbitingCircles({
           className="pointer-events-none absolute inset-0 size-full"
         >
           <circle
-            className="stroke-black/10 stroke-1 dark:stroke-white/10"
+            className="stroke-primary/50 stroke-1"
             cx="50%"
             cy="50%"
             r={radius}
