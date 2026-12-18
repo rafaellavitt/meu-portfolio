@@ -3,10 +3,10 @@ import { AnimatedBackground } from '@/components/motion-primitives/animated-back
 export function AnimatedTabsHover() {
   const TABS = [
     {label: 'Início', href: '#inicio'},
-    {label: 'Sobre', href: '#sobre'},
+    {label: 'Sobre', href: '/sobre'},
     {label: 'Especialidades', href: '#especialidades'},
-    {label: 'Projetos', href: '#projetos'},
-    {label: 'Contato', href: '#contato'},
+    {label: 'Projetos', href: '/projetos'},
+    {label: 'Contato', href: '/contato'},
   ];
 
   return (
