@@ -225,6 +225,7 @@ export default function HeroPortrait({ className = "" }) {
 
   return (
     <section
+      data-own-cursor
       ref={cardRef}
       aria-label="Foto de Rafaella; passe o mouse para revelar o desenho dela"
       className={`relative aspect-square w-full self-center touch-pan-y overflow-hidden rounded-[28px] border border-line bg-[radial-gradient(70%_60%_at_50%_62%,#222220,#161615)] cursor-none [@media(hover:none)]:cursor-auto ${className}`}

@@ -27,7 +27,7 @@ function Letras({ txt }) {
   return [...txt].map((c, i) => <span key={i} className="t-wv">{c}</span>);
 }
 
-function Titulo() {
+function Titulo({ as: Tag = 'h1' }) {
   const ref = useRef(null);
   useEffect(() => {
     if (matches(REDUCED) || !matches(FINE)) return;
@@ -44,12 +44,12 @@ function Titulo() {
     });
   }, []);
   return (
-    <h1 ref={ref} aria-label="Bora conversar?" className="text-[clamp(56px,15vw,240px)] leading-[.86] tracking-[-.035em]">
+    <Tag ref={ref} aria-label="Bora conversar?" className="text-[clamp(56px,15vw,240px)] leading-[.86] tracking-[-.035em]">
       <span aria-hidden="true">
         <Letras txt="Bora" /><br />
         <em className="italic"><span className="text-accent"><Letras txt="conversar?" /></span></em>
       </span>
-    </h1>
+    </Tag>
   );
 }
 
@@ -149,7 +149,7 @@ function Formulario() {
   );
 }
 
-export default function ContatoView() {
+export default function ContatoView({ embed = false }) {
   const root = useRef(null);
   const canvas = useRef(null);
   useReveal(root);
@@ -160,7 +160,7 @@ export default function ContatoView() {
       <section className="relative isolate min-h-140 pt-22.5 pb-10">
         <canvas ref={canvas} className="absolute inset-y-0 -left-[clamp(16px,3vw,40px)] -z-1 h-full w-[calc(100%+2*clamp(16px,3vw,40px))]" aria-hidden="true" />
         <Lab className="mb-6.5">Contato</Lab>
-        <Titulo />
+        <Titulo as={embed ? 'h2' : 'h1'} />
         <button
           type="button"
           {...magnet}

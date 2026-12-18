@@ -5,13 +5,6 @@ import { Lab, Marquee } from './Kit';
 
 const FRASE = 'Sou Rafaella. Comecei organizando processos na *logística e hoje transformo isso em apps, telas e APIs pensadas para quem vai usar.';
 
-const LINHA = [
-  { quando: '2026 — agora', titulo: 'ADS · IFPE', onde: 'Campus Garanhuns', ok: true },
-  { quando: '2026', titulo: 'Hack Garanhuns Tech', onde: 'Fornexia · pesquisa e comercial', ok: true },
-  { quando: '2026', titulo: 'GFinance', onde: 'Mobile, requisitos e telas', ok: true },
-  { quando: '2022 — 2024', titulo: 'Técnico em Logística', onde: 'ETE Ariano Vilar Suassuna', ok: false },
-];
-
 const HABILIDADES = [
   ['Mobile e web', ['React Native', 'React', 'Node.js']],
   ['Back-end', ['Spring Boot', 'APIs REST']],
@@ -32,7 +25,7 @@ function drawDots(x, W, H, t, c) {
   }
 }
 
-function Frase() {
+function Frase({ embed }) {
   const canvas = useRef(null);
   const p = useRef(null);
   useCanvasLoop(canvas, drawDots);
@@ -58,7 +51,9 @@ function Frase() {
     <section className="relative isolate py-22.5 pb-17.5" aria-labelledby="sobre-titulo">
       <canvas ref={canvas} className="absolute inset-y-0 -left-[clamp(16px,3vw,40px)] -z-1 h-full w-[calc(100%+2*clamp(16px,3vw,40px))]" aria-hidden="true" />
       <Lab className="mb-6.5">Sobre mim</Lab>
-      <h1 id="sobre-titulo" className="sr-only">Sobre Rafaella Godoi</h1>
+      {embed
+        ? <h2 id="sobre-titulo" className="sr-only">Sobre Rafaella Godoi</h2>
+        : <h1 id="sobre-titulo" className="sr-only">Sobre Rafaella Godoi</h1>}
       <p ref={p} data-reveal className="t-stm max-w-300 font-display text-[clamp(34px,5.2vw,78px)] leading-[1.1] tracking-[-.015em]">
         {FRASE.split(' ').map((w, i) => (
           <span key={i}>
@@ -93,12 +88,12 @@ function Retrato() {
   );
 }
 
-export default function SobreView() {
+export default function SobreView({ embed = false }) {
   const root = useRef(null);
   useReveal(root);
   return (
     <div ref={root}>
-      <Frase />
+      <Frase embed={embed} />
 
       <section className="grid grid-cols-[5fr_7fr] items-center gap-15 max-[899px]:grid-cols-1" aria-label="Quem sou">
         <Retrato />
@@ -122,18 +117,8 @@ export default function SobreView() {
         </div>
       </section>
 
-      <section className="t-tl relative mt-25 grid grid-cols-4 max-[899px]:grid-cols-2 max-[899px]:gap-y-8" aria-label="Linha do tempo">
-        <span className="t-bar absolute inset-x-0 top-0 h-px bg-line" aria-hidden="true"><i /></span>
-        {LINHA.map((l) => (
-          <div key={l.titulo} className={`t-step relative pt-6.5 pr-5.5 ${l.ok ? 'ok' : ''}`}>
-            <p className="text-[13px] text-muted">{l.quando}</p>
-            <h3 className="mt-2 mb-1.5 text-[28px] leading-[1.1]">{l.titulo}</h3>
-            <p className="text-sm text-muted">{l.onde}</p>
-          </div>
-        ))}
-      </section>
 
-      <section className="mt-22.5 grid grid-cols-4 gap-7.5 max-[899px]:grid-cols-2 max-[899px]:gap-6" aria-label="Habilidades">
+      <section className="mt-25 grid grid-cols-4 gap-7.5 max-[899px]:grid-cols-2 max-[899px]:gap-6" aria-label="Habilidades">
         {HABILIDADES.map(([t, itens]) => (
           <div key={t} className="t-rise">
             <h2 className="label-caps mb-3.5 text-[13px] text-muted">{t}</h2>

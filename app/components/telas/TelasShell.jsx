@@ -23,16 +23,22 @@ export function TLink({ href, onClick, ...props }) {
   );
 }
 
+// Mesma ordem da página inicial: Início, Sobre, Projetos, Contato.
 const TABS = [
-  { href: '/projetos', label: 'Projetos' },
-  { href: '/projetos/gfinance', label: 'Caso' },
-  { href: '/sobre', label: 'Sobre' },
-  { href: '/contato', label: 'Contato' },
+  { id: 'inicio', href: '/', label: 'Início' },
+  { id: 'sobre', href: '/sobre', label: 'Sobre' },
+  { id: 'projetos', href: '/projetos', label: 'Projetos' },
+  { id: 'contato', href: '/contato', label: 'Contato' },
 ];
+
+// Fora da inicial, a aba ativa vem da rota (o estudo de caso conta como Projetos).
+const tabDaRota = (pathname) => TABS.slice(1).find((t) => pathname === t.href || pathname.startsWith(t.href + '/'))?.id ?? null;
 
 function Nav({ pathname }) {
   const navRef = useRef(null);
   const pillRef = useRef(null);
+  const naInicial = pathname === '/';
+  const [ativa, setAtiva] = useState(naInicial ? 'inicio' : tabDaRota(pathname));
   const place = useCallback((a) => {
     const p = pillRef.current;
     if (!p) return;
@@ -41,39 +47,66 @@ function Nav({ pathname }) {
     p.style.left = a.offsetLeft + 'px';
     p.style.width = a.offsetWidth + 'px';
   }, []);
-  const active = () => navRef.current?.querySelector('[aria-current="page"]');
-  useLayoutEffect(() => { place(active()); }, [pathname, place]);
+  const active = () => navRef.current?.querySelector('[aria-current]');
+  useLayoutEffect(() => { place(active()); }, [ativa, place]);
   useEffect(() => {
     const re = () => place(active());
     window.addEventListener('resize', re);
     return () => window.removeEventListener('resize', re);
   }, [place]);
 
+  // Na inicial, a aba ativa acompanha a seção que está na tela.
+  useEffect(() => {
+    if (!naInicial) { setAtiva(tabDaRota(pathname)); return; }
+    let last = '';
+    return onFrame(() => {
+      let act = 'inicio';
+      for (const t of TABS) {
+        const el = document.getElementById(t.id);
+        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.4) act = t.id;
+      }
+      if (act !== last) { last = act; setAtiva(act); }
+    });
+  }, [naInicial, pathname]);
+
+  const rolar = (e, id) => {
+    e.preventDefault();
+    const el = document.getElementById(id);
+    const behavior = matches(REDUCED) ? 'auto' : 'smooth';
+    if (id === 'inicio') window.scrollTo({ top: 0, behavior });
+    else el?.scrollIntoView({ behavior });
+    history.replaceState(null, '', id === 'inicio' ? '/' : '#' + id);
+  };
+
+  const cls = 'relative z-1 rounded-full px-4 py-2 text-sm whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current]:text-ink max-[760px]:px-2.5 max-[760px]:text-[13px]';
+
   return (
     <header className="sticky top-3.5 z-40 mt-3.5 flex items-center justify-between gap-3 rounded-full border border-line bg-card/80 py-2 pr-2 pl-4 backdrop-blur-md">
-      <Link href="/" className="group flex items-center gap-2.5 font-semibold" aria-label="Rafaella Godoi, ir para o início">
+      <TLink href="/" className="group flex items-center gap-2.5 font-semibold" aria-label="Rafaella Godoi, ir para o início">
         <span className="grid size-7 place-items-center rounded-lg bg-ink transition-[transform,border-radius] duration-500 group-hover:-rotate-10 group-hover:rounded-full" aria-hidden="true">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111110" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
         </span>
         <span className="max-[760px]:hidden">Rafaella Godoi</span>
-      </Link>
-      <nav ref={navRef} aria-label="Telas" className="relative flex gap-1" onPointerLeave={() => place(active())}>
-        <span ref={pillRef} className="absolute top-0 h-full rounded-full bg-card-2 transition-[left,width] duration-500 ease-[cubic-bezier(.22,1,.36,1)]" aria-hidden="true" />
-        {TABS.map((t) => (
-          <TLink
-            key={t.href}
-            href={t.href}
-            aria-current={pathname === t.href ? 'page' : undefined}
-            onPointerEnter={(e) => place(e.currentTarget)}
-            className="relative z-1 rounded-full px-4 py-2 text-sm whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:text-ink max-[760px]:px-2.5 max-[760px]:text-[13px]"
-          >
-            {t.label}
-          </TLink>
-        ))}
-      </nav>
-      <TLink href="/contato" className="rounded-full bg-accent px-4.5 py-2.5 text-sm font-[650] text-on-accent transition-colors hover:bg-accent-hover max-[760px]:hidden">
-        Diga oi ↗
       </TLink>
+      <nav ref={navRef} aria-label="Principal" className="relative flex gap-1" onPointerLeave={() => place(active())}>
+        <span ref={pillRef} className="absolute top-0 h-full rounded-full bg-card-2 transition-[left,width] duration-500 ease-[cubic-bezier(.22,1,.36,1)]" aria-hidden="true" />
+        {TABS.map((t) => {
+          const props = {
+            key: t.id,
+            'aria-current': ativa === t.id ? (naInicial ? 'location' : 'page') : undefined,
+            onPointerEnter: (e) => place(e.currentTarget),
+            className: cls,
+          };
+          return naInicial
+            ? <a {...props} href={t.id === 'inicio' ? '/' : '#' + t.id} onClick={(e) => rolar(e, t.id)}>{t.label}</a>
+            : <TLink {...props} href={t.href}>{t.label}</TLink>;
+        })}
+      </nav>
+      {naInicial ? (
+        <a href="#contato" onClick={(e) => rolar(e, 'contato')} className="rounded-full bg-accent px-4.5 py-2.5 text-sm font-[650] text-on-accent transition-colors hover:bg-accent-hover max-[760px]:hidden">Diga oi ↗</a>
+      ) : (
+        <TLink href="/contato" className="rounded-full bg-accent px-4.5 py-2.5 text-sm font-[650] text-on-accent transition-colors hover:bg-accent-hover max-[760px]:hidden">Diga oi ↗</TLink>
+      )}
     </header>
   );
 }
@@ -85,10 +118,12 @@ function Cursor({ pathname }) {
     const d = dot.current, b = bub.current;
     const B = { x: pointer.x, y: pointer.y };
     const over = (e) => {
+      if (e.target.closest?.('[data-own-cursor]')) { d.style.opacity = 0; return; }
       const t = e.target.closest?.('[data-cursor]');
       if (t) { b.textContent = t.dataset.cursor; b.classList.add('on'); d.style.opacity = 0; }
     };
     const out = (e) => {
+      if (e.target.closest?.('[data-own-cursor]') && !e.target.closest('[data-own-cursor]').contains(e.relatedTarget)) d.style.opacity = 1;
       const t = e.target.closest?.('[data-cursor]');
       if (t && !t.contains(e.relatedTarget)) { b.classList.remove('on'); d.style.opacity = 1; }
     };

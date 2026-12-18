@@ -100,7 +100,7 @@ function Cartao({ nome, tipo, children, cursor, href }) {
   );
 }
 
-export default function ProjetosView() {
+export default function ProjetosView({ embed = false }) {
   const root = useRef(null);
   useReveal(root);
   const fine = useMedia(FINE);
@@ -112,7 +112,8 @@ export default function ProjetosView() {
     <div ref={root}>
       <section className="flex flex-wrap items-end justify-between gap-7.5 pt-20 pb-10">
         <SplitTitle
-          text="Trabalhos"
+          as={embed ? 'h2' : 'h1'}
+          text="Projetos"
           className="text-[clamp(56px,12vw,180px)] leading-[.92] tracking-[-.03em]"
         >
           <sup className="ml-3 align-top font-body text-[22px] font-medium tracking-normal text-muted">
