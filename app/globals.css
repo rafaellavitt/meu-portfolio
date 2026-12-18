@@ -189,7 +189,7 @@
 }
 
 /* sobre */
-.t-stm .w { color: var(--color-dim); transition: color .35s; }
+.t-stm .w { color: var(--stm-dim, var(--color-dim)); transition: color .35s; }
 .t-stm .w.lit { color: var(--color-ink); }
 .t-stm .w.acc.lit { color: var(--color-accent); font-style: italic; }
 .t-port .t-lens { position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 62%, #222220, #161615); clip-path: circle(0px at 50% 40%); transition: clip-path .45s var(--ease); }

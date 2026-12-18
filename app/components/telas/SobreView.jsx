@@ -1,9 +1,9 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { REDUCED, matches, onFrame, pointer, useCanvasLoop, useReveal } from '@/lib/motion';
-import { Lab, Marquee } from './Kit';
+import { Marquee } from './Kit';
 
-const FRASE = 'Sou Rafaella. Comecei organizando processos na *logística e hoje transformo isso em apps, telas e APIs pensadas para quem vai usar.';
+const FRASE = 'Sobre mim';
 
 const HABILIDADES = [
   ['Mobile e web', ['React Native', 'React', 'Node.js']],
@@ -50,7 +50,6 @@ function Frase({ embed }) {
   return (
     <section className="relative isolate py-22.5 pb-17.5" aria-labelledby="sobre-titulo">
       <canvas ref={canvas} className="absolute inset-y-0 -left-[clamp(16px,3vw,40px)] -z-1 h-full w-[calc(100%+2*clamp(16px,3vw,40px))]" aria-hidden="true" />
-      <Lab className="mb-6.5">Sobre mim</Lab>
       {embed
         ? <h2 id="sobre-titulo" className="sr-only">Sobre Rafaella Godoi</h2>
         : <h1 id="sobre-titulo" className="sr-only">Sobre Rafaella Godoi</h1>}
@@ -62,6 +61,38 @@ function Frase({ embed }) {
         ))}
       </p>
     </section>
+  );
+}
+
+// Frase de destaque da coluna de texto: a segunda frase acende palavra por palavra conforme a rolagem.
+const DESTAQUE_1 = 'Gosto de entender como as pessoas usam as coisas.';
+const DESTAQUE_2 = 'Por isso faço apps, telas e APIs pensados para *quem vai usar.';
+
+function Destaque() {
+  const p = useRef(null);
+  useEffect(() => {
+    const ws = [...p.current.querySelectorAll('.w')];
+    if (matches(REDUCED)) { ws.forEach((w) => w.classList.add('lit')); return; }
+    let ultimo = -1;
+    return onFrame(() => {
+      const r = p.current.getBoundingClientRect(), vh = innerHeight;
+      // começa a acender quando o topo passa de 85% da tela e termina em 40%
+      const prog = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.45)));
+      const n = Math.round(prog * ws.length);
+      if (n === ultimo) return;
+      ultimo = n;
+      ws.forEach((w, i) => w.classList.toggle('lit', i < n));
+    });
+  }, []);
+  return (
+    <p ref={p} className="t-stm mb-6 max-w-160 font-display text-[clamp(30px,2.9vw,42px)] leading-[1.15] tracking-[-.01em]" style={{ '--stm-dim': '#4a4945' }}>
+      {DESTAQUE_1}{' '}
+      {DESTAQUE_2.split(' ').map((w, i) => (
+        <span key={i}>
+          <span className={`w ${w.startsWith('*') ? 'acc italic' : ''}`}>{w.replace('*', '')}</span>{' '}
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -98,7 +129,8 @@ export default function SobreView({ embed = false }) {
       <section className="grid grid-cols-[5fr_7fr] items-center gap-15 max-[899px]:grid-cols-1" aria-label="Quem sou">
         <Retrato />
         <div className="t-rise">
-          <p className="mb-4 max-w-140 text-[19px] text-muted">Estudo Análise e Desenvolvimento de Sistemas no IFPE Campus Garanhuns e sou técnica em Logística pela ETE Ariano Vilar Suassuna.</p>
+          <Destaque />
+          <p className="mb-4 max-w-140 text-[19px] text-muted">Estudo <strong className="font-semibold">Análise e Desenvolvimento de Sistemas</strong> no IFPE Campus Garanhuns, com conclusão prevista para 2029.</p>
           <p className="mb-4 max-w-140 text-[19px] text-muted">Faço apps em React Native, APIs com Spring Boot e design de telas testadas com usuários. Uso IA no meu fluxo com o Claude Code e estou aprendendo a criar agentes.</p>
           <dl className="mt-8.5 grid grid-cols-3 border-t border-line">
             <div className="flex flex-col-reverse pt-4.5">

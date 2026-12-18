@@ -37,7 +37,7 @@ const REGRAS = {
   },
 };
 
-const card = 't-rise t-rise-24 relative rounded-[28px] border border-line bg-card p-10 max-[600px]:p-6';
+const card = 't-rise t-rise-24 relative h-full rounded-[28px] border border-line bg-card p-10 max-[600px]:p-6';
 const field = 'block w-full rounded-[14px] border border-field-border bg-field px-4 py-[15px] text-base text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#85827b] focus:border-accent focus:ring-4 focus:ring-[rgba(140,194,31,.15)] aria-invalid:border-error aria-invalid:focus:ring-[rgba(240,138,116,.15)]';
 
 function IconeErro() {
@@ -49,8 +49,12 @@ function IconeErro() {
 }
 
 function Erro({ id, msg }) {
-  if (!msg) return null;
-  return <p id={id} className="mt-2 flex gap-1.5 text-sm text-error"><IconeErro />{msg}</p>;
+  // o espaço fica sempre reservado para o formulário não pular quando o erro aparece ou some
+  return (
+    <div className="mt-2 min-h-5">
+      {msg && <p id={id} className="flex gap-1.5 text-sm leading-5 text-error"><IconeErro />{msg}</p>}
+    </div>
+  );
 }
 
 // Ação à direita de cada canal: vira pílula verde quando a linha recebe hover ou foco.
@@ -58,7 +62,7 @@ const acao = 't-lift inline-flex min-h-11 flex-none items-center rounded-full bo
 
 function Canal({ icone, nome, detalhe, children, detalheRef }) {
   return (
-    <li className="group flex items-center gap-4 border-b border-line py-4.5 first:border-t">
+    <li className="group flex items-center gap-4 border-b border-line py-4.5 first:border-t last:border-b-0">
       <span className="grid size-11 flex-none place-items-center rounded-xl bg-card-2 text-lg text-ink" aria-hidden="true">{icone}</span>
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{nome}</p>
@@ -90,7 +94,8 @@ function Canais({ Titulo }) {
     }
   };
   return (
-    <div className={card}>
+    <div className={`${card} flex flex-col justify-between`}>
+      <div>
       <p className="inline-flex items-center gap-2.5 rounded-full border border-line px-3.5 py-2 text-sm text-ink">
         <span className="relative size-2 flex-none rounded-full bg-accent" aria-hidden="true">
           <span className="absolute inset-0 animate-hero-ping rounded-full bg-accent motion-reduce:animate-none" />
@@ -103,6 +108,7 @@ function Canais({ Titulo }) {
       <p className="mt-5 max-w-[440px] text-[17px] leading-[1.6] text-muted">
         Procuro estágio em desenvolvimento: front-end, mobile, TI ou dados. Remoto ou presencial em Garanhuns, PE.
       </p>
+      </div>
       <ul className="mt-9" aria-label="Canais diretos">
         <Canal icone={<FiMail />} nome="E-mail" detalhe={EMAIL} detalheRef={emailRef}>
           <button type="button" onClick={copiar} className={acao} aria-label={copiado ? 'E-mail copiado' : `Copiar o e-mail ${EMAIL}`}>
@@ -151,11 +157,11 @@ function Formulario({ Titulo }) {
   const enviar = async (e) => {
     e.preventDefault();
     if (enviando) return;
+    setFalha(false); // erro de envio só aparece se a requisição falhar de verdade
     const novos = Object.fromEntries(Object.keys(REGRAS).map((k) => [k, REGRAS[k](v[k])]));
     setErros(novos);
     const primeiro = Object.keys(novos).find((k) => novos[k]);
     if (primeiro) { document.getElementById(id(primeiro))?.focus(); return; }
-    setFalha(false);
     setToast(false);
     setEnviando(true);
     const r = await enviarContato(v);
@@ -184,7 +190,7 @@ function Formulario({ Titulo }) {
       <Titulo id={id('titulo')} className="mt-3 text-[clamp(32px,3.2vw,44px)] leading-[1.05] tracking-[-.01em]">Mande uma mensagem</Titulo>
       <p className="mt-3 text-muted">Leva menos de 1 minuto. Campos com <span aria-hidden="true">*</span> são obrigatórios.</p>
 
-      <form noValidate onSubmit={enviar} aria-labelledby={id('titulo')} className="mt-8 grid gap-5.5">
+      <form noValidate onSubmit={enviar} aria-labelledby={id('titulo')} className="mt-8 grid gap-2.5">
         <div className="grid grid-cols-2 gap-4 max-[600px]:grid-cols-1">
           <div>
             <label htmlFor={id('nome')} className="mb-2 block text-sm font-semibold">Nome <span className="text-muted" aria-hidden="true">*</span></label>
@@ -236,7 +242,7 @@ function Formulario({ Titulo }) {
           <input id={id('site')} name="_gotcha" tabIndex={-1} autoComplete="off" value={v._gotcha} onChange={mudar('_gotcha')} />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5.5">
+        <div className="relative mt-3 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5.5">
           <p className="text-sm text-muted">Seus dados são usados só para eu te responder.</p>
           <button
             type="submit"
@@ -251,10 +257,11 @@ function Formulario({ Titulo }) {
               </>
             ) : 'Enviar mensagem ↗'}
           </button>
+          {/* fica na folga do padding para o rodapé alinhar com a lista de canais */}
+          <p className="absolute top-full right-0 mt-2 text-right text-sm text-error max-[600px]:static max-[600px]:mt-0 max-[600px]:min-h-5 max-[600px]:w-full max-[600px]:text-left" aria-live="polite">
+            {falha ? 'Não consegui enviar agora. Tente de novo ou use o e-mail ao lado.' : ''}
+          </p>
         </div>
-        <p className="-mt-2 min-h-5 text-right text-sm text-error max-[600px]:text-left" aria-live="polite">
-          {falha ? 'Não consegui enviar agora. Tente de novo ou use o e-mail ao lado.' : ''}
-        </p>
       </form>
     </div>
   );

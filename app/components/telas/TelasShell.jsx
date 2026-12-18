@@ -92,14 +92,13 @@ function Nav({ pathname }) {
         <span ref={pillRef} className="absolute top-0 h-full rounded-full bg-card-2 transition-[left,width] duration-500 ease-[cubic-bezier(.22,1,.36,1)]" aria-hidden="true" />
         {TABS.map((t) => {
           const props = {
-            key: t.id,
             'aria-current': ativa === t.id ? (naInicial ? 'location' : 'page') : undefined,
             onPointerEnter: (e) => place(e.currentTarget),
             className: cls,
           };
           return naInicial
-            ? <a {...props} href={t.id === 'inicio' ? '/' : '#' + t.id} onClick={(e) => rolar(e, t.id)}>{t.label}</a>
-            : <TLink {...props} href={t.href}>{t.label}</TLink>;
+            ? <a key={t.id} {...props} href={t.id === 'inicio' ? '/' : '#' + t.id} onClick={(e) => rolar(e, t.id)}>{t.label}</a>
+            : <TLink key={t.id} {...props} href={t.href}>{t.label}</TLink>;
         })}
       </nav>
       {naInicial ? (
