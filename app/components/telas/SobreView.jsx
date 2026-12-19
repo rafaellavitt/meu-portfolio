@@ -1,9 +1,9 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { REDUCED, matches, onFrame, pointer, useCanvasLoop, useReveal } from '@/lib/motion';
+import { REDUCED, matches, onFrame, useReveal } from '@/lib/motion';
 import { Marquee } from './Kit';
 
-const FRASE = 'Sobre mim';
+const FRASE = 'Sobre *mim';
 
 const HABILIDADES = [
   ['Mobile e web', ['React Native', 'React', 'Node.js']],
@@ -12,23 +12,8 @@ const HABILIDADES = [
   ['Ferramentas', ['Claude Code', 'Git e GitHub', 'Pacote Office']],
 ];
 
-// Campo de pontos que foge do cursor e fica verde perto dele.
-function drawDots(x, W, H, t, c) {
-  const r = c.getBoundingClientRect(), mx = pointer.x - r.left, my = pointer.y - r.top;
-  for (let gx = 12; gx < W; gx += 26) for (let gy = 12; gy < H; gy += 26) {
-    const dx = gx - mx, dy = gy - my, dist = Math.hypot(dx, dy), f = Math.max(0, 1 - dist / 180);
-    const ox = dx / (dist || 1) * f * 18, oy = dy / (dist || 1) * f * 18;
-    x.fillStyle = f > 0 ? `rgba(140,194,31,${.25 + f * .7})` : 'rgba(230,225,216,.07)';
-    x.beginPath();
-    x.arc(gx + ox, gy + oy, 1.3 + f * 1.8, 0, 6.283);
-    x.fill();
-  }
-}
-
 function Frase({ embed }) {
-  const canvas = useRef(null);
   const p = useRef(null);
-  useCanvasLoop(canvas, drawDots);
   useEffect(() => {
     const el = p.current;
     const ws = [...el.querySelectorAll('.w')];
@@ -49,14 +34,13 @@ function Frase({ embed }) {
 
   return (
     <section className="relative isolate py-22.5 pb-17.5" aria-labelledby="sobre-titulo">
-      <canvas ref={canvas} className="absolute inset-y-0 -left-[clamp(16px,3vw,40px)] -z-1 h-full w-[calc(100%+2*clamp(16px,3vw,40px))]" aria-hidden="true" />
       {embed
         ? <h2 id="sobre-titulo" className="sr-only">Sobre Rafaella Godoi</h2>
         : <h1 id="sobre-titulo" className="sr-only">Sobre Rafaella Godoi</h1>}
       <p ref={p} data-reveal className="t-stm max-w-300 font-display text-[clamp(34px,5.2vw,78px)] leading-[1.1] tracking-[-.015em]">
         {FRASE.split(' ').map((w, i) => (
           <span key={i}>
-            <span className={`w ${w.startsWith('*') ? 'acc' : ''}`}>{w.replace('*', '')}</span>{' '}
+            <span className={`w ${w.startsWith('*') ? 'verde' : 'branco'}`}>{w.replace('*', '')}</span>{' '}
           </span>
         ))}
       </p>
@@ -110,9 +94,7 @@ function Retrato() {
       onPointerEnter={(e) => { mover(e); e.currentTarget.classList.add('on'); }}
       onPointerLeave={(e) => e.currentTarget.classList.remove('on')}
     >
-      <div className="ph-fig absolute bottom-0 left-1/2 aspect-[3/4] h-full -translate-x-1/2">
-        <img src="/portfolio/foto.webp" alt="Foto de Rafaella Godoi" width="864" height="1152" className="ph-img size-full" />
-      </div>
+      <img src="/portfolio/foto.webp" alt="Foto de Rafaella Godoi" width="864" height="1152" className="absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2" />
       <div className="ph-grain" aria-hidden="true" />
       <div className="t-lens" aria-hidden="true">
         <img src="/portfolio/desenho.webp" alt="" width="864" height="1152" className="absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2" />
@@ -129,9 +111,9 @@ export default function SobreView({ embed = false }) {
     <div ref={root}>
       <Frase embed={embed} />
 
-      <section className="grid grid-cols-[5fr_7fr] items-center gap-15 max-[899px]:grid-cols-1" aria-label="Quem sou">
+      <section className="grid grid-cols-[5fr_7fr] items-start gap-15 max-[899px]:grid-cols-1" aria-label="Quem sou">
         <Retrato />
-        <div className="t-rise">
+        <div className="t-rise min-[900px]:pt-8">
           <Destaque />
           <p className="mb-4 max-w-140 text-[19px] text-muted">Estudo <strong className="font-semibold">Análise e Desenvolvimento de Sistemas</strong> no IFPE Campus Garanhuns, com conclusão prevista para 2029.</p>
           <p className="mb-4 max-w-140 text-[19px] text-muted">Faço apps em React Native, APIs com Spring Boot e design de telas testadas com usuários. Uso IA no meu fluxo com o Claude Code.</p>

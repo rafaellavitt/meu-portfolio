@@ -2,11 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-const SRC = { front: "/hero/foto.png", back: "/hero/desenho.png", screen: "/hero/tela.png" };
+const SRC = { front: "/portfolio/foto.webp", back: "/portfolio/desenho.webp", screen: "/hero/tela.png" };
 const LIFE = 1100;       // vida de cada carimbo do pincel (ms)
 const MAX_SPARKS = 80;
 const BIN_INTERVAL = 90; // atualização da grade binária (ms)
-const SKETCH_CUT = 1118 / 1152; // abaixo disso o desenho.png só tem a linha verde da base
+const SKETCH_CUT = 1118 / 1152; // abaixo disso o desenho só tem a linha verde da base
 
 export default function HeroPortrait({ className = "" }) {
   const cardRef = useRef(null);
@@ -230,8 +230,8 @@ export default function HeroPortrait({ className = "" }) {
       aria-label="Foto de Rafaella; passe o mouse para revelar o desenho dela"
       className={`relative aspect-square w-full self-center touch-pan-y overflow-hidden ph-card rounded-[28px] border border-line cursor-none [@media(hover:none)]:cursor-auto ${className}`}
     >
-      <div ref={figRef} className="ph-fig pointer-events-none absolute bottom-0 left-1/2 aspect-[3/4] h-full -translate-x-1/2">
-        <canvas ref={canvasRef} aria-hidden="true" className="ph-img absolute inset-0 size-full" />
+      <div ref={figRef} className="pointer-events-none absolute bottom-0 left-1/2 aspect-[3/4] h-full -translate-x-1/2">
+        <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
       </div>
       <div className="ph-grain" aria-hidden="true" />
 
