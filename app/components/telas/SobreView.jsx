@@ -94,7 +94,9 @@ function Retrato() {
       onPointerEnter={(e) => { mover(e); e.currentTarget.classList.add('on'); }}
       onPointerLeave={(e) => e.currentTarget.classList.remove('on')}
     >
-      <img src="/portfolio/foto.webp" alt="Foto de Rafaella Godoi" width="864" height="1152" className="absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2" />
+      <div className="ph-fig absolute bottom-0 left-1/2 aspect-[3/4] h-full -translate-x-1/2">
+        <img src="/portfolio/foto.webp" alt="Foto de Rafaella Godoi" width="864" height="1152" className="ph-img size-full" />
+      </div>
       <div className="ph-grain" aria-hidden="true" />
       <div className="t-lens" aria-hidden="true">
         <img src="/portfolio/desenho.webp" alt="" width="864" height="1152" className="absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2" />
