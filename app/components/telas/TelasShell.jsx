@@ -78,15 +78,13 @@ function Nav({ pathname }) {
     history.replaceState(null, '', id === 'inicio' ? '/' : '#' + id);
   };
 
-  const cls = 'relative z-1 rounded-full px-4 py-2 text-sm whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current]:text-ink max-[760px]:px-2.5 max-[760px]:text-[13px]';
+  const cls = 'relative z-1 rounded-full px-4 py-2 text-sm whitespace-nowrap text-muted transition-colors aria-[current]:text-ink hover:text-accent aria-[current]:hover:text-accent max-[760px]:px-2.5 max-[760px]:text-[13px]';
 
   return (
     <header className="sticky top-3.5 z-40 mt-3.5 flex items-center justify-between gap-3 rounded-full border border-line bg-card/80 py-2 pr-2 pl-4 backdrop-blur-md">
-      <TLink href="/" className="group flex items-center gap-2.5 font-semibold" aria-label="Rafaella Godoi, ir para o início">
-        <span className="grid size-7 place-items-center rounded-lg bg-ink transition-[transform,border-radius] duration-500 group-hover:-rotate-10 group-hover:rounded-full" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111110" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
-        </span>
+      <TLink href="/" className="flex items-center font-semibold" aria-label="Rafaella Godoi, ir para o início">
         <span className="max-[760px]:hidden">Rafaella Godoi</span>
+        <span className="min-[761px]:hidden" aria-hidden="true">RG</span>
       </TLink>
       <nav ref={navRef} aria-label="Principal" className="relative flex gap-1" onPointerLeave={() => place(active())}>
         <span ref={pillRef} className="absolute top-0 h-full rounded-full bg-card-2 transition-[left,width] duration-500 ease-[cubic-bezier(.22,1,.36,1)]" aria-hidden="true" />

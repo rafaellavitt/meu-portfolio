@@ -230,7 +230,8 @@ export default function HeroPortrait({ className = "" }) {
       aria-label="Foto de Rafaella; passe o mouse para revelar o desenho dela"
       className={`relative aspect-square w-full self-center touch-pan-y overflow-hidden ph-card rounded-[28px] border border-line cursor-none [@media(hover:none)]:cursor-auto ${className}`}
     >
-      <div ref={figRef} className="pointer-events-none absolute left-1/2 aspect-[3/4] -translate-x-1/2" style={{ height: "125%", bottom: "-15%" }}>
+      {/* imagem maior e mais larga que o cartão: as bordas laterais da arte ficam para fora */}
+      <div ref={figRef} className="pointer-events-none absolute left-1/2 aspect-[3/4] -translate-x-1/2" style={{ height: "140%", bottom: "-27%" }}>
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
       </div>
       <div className="ph-grain" aria-hidden="true" />

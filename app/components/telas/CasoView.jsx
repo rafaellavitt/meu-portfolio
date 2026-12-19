@@ -36,11 +36,11 @@ const TELAS = [
 
 const ETAPAS = ['Requisitos', 'Regras', 'Telas', 'Testes', 'Deploy'];
 
-// 14 fitas senoidais de luz verde atrás da capa.
+// 14 fitas senoidais de luz atrás dos celulares (off-white da paleta, em baixa opacidade).
 function drawRibbons(x, W, H, t) {
-  const g = x.createRadialGradient(W * .72, H * .85, 0, W * .72, H * .85, W * .6);
-  g.addColorStop(0, 'rgba(140,194,31,.28)');
-  g.addColorStop(1, 'rgba(140,194,31,0)');
+  const g = x.createRadialGradient(W * .72, H * .7, 0, W * .72, H * .7, W * .55);
+  g.addColorStop(0, 'rgba(230,225,216,.07)');
+  g.addColorStop(1, 'rgba(230,225,216,0)');
   x.fillStyle = g;
   x.fillRect(0, 0, W, H);
   const my = (pointer.y / window.innerHeight - .5) * 60;
@@ -51,7 +51,7 @@ function drawRibbons(x, W, H, t) {
       const py = H * .62 + Math.sin(i * .12 + t * .0006 + k * .35) * (40 + k * 5) + Math.cos(i * .05 - t * .0004) * 30 + my * (k / 14) - k * 9;
       i ? x.lineTo(px, py) : x.moveTo(px, py);
     }
-    x.strokeStyle = `rgba(140,194,31,${.05 + k * .022})`;
+    x.strokeStyle = `rgba(230,225,216,${.03 + k * .008})`;
     x.lineWidth = 1.2;
     x.stroke();
   }
@@ -83,18 +83,31 @@ function Capa() {
   }, []);
 
   return (
-    <section className="t-rise relative mt-6 h-[min(680px,82svh)] overflow-hidden rounded-[30px] border border-line bg-[#111110] perspective-[1300px]">
+    <section className="t-rise t-capa relative mt-6 h-[min(680px,82svh)] overflow-hidden rounded-[30px] border border-line bg-card perspective-[1300px]">
       <canvas ref={canvas} className="absolute inset-0 size-full" aria-hidden="true" />
-      <Lab className="absolute top-10 left-11.5 z-3 max-[899px]:left-6">Estudo de caso · 01</Lab>
       <div ref={stage} className="t-stage">
         <img src={G + 'entrada.webp'} alt="" data-z="40" width="190" height="400" style={{ left: 0, top: 120 }} />
         <img src={G + 'inicio.webp'} alt="Tela inicial do GFinance" data-z="110" width="190" height="400" style={{ left: 210, top: 30 }} />
         <img src={G + 'relatorios.webp'} alt="" data-z="20" width="190" height="400" style={{ left: 420, top: 150 }} />
       </div>
-      <SplitTitle
-        text="GFinance"
-        className="absolute bottom-7.5 left-11 z-3 text-[clamp(72px,13vw,210px)] leading-[.86] tracking-[-.03em] max-[899px]:left-5.5 max-[899px]:text-[19vw]"
-      />
+      {/* coluna de texto: fica à esquerda dos celulares, com um véu do fundo para não disputar com as fitas */}
+      <div className="t-capa-txt absolute inset-y-0 left-0 z-3 flex w-[46%] flex-col justify-between p-11 max-[899px]:w-full max-[899px]:justify-end max-[899px]:p-6">
+        <Lab className="max-[899px]:absolute max-[899px]:top-6 max-[899px]:left-6">Estudo de caso · 01</Lab>
+        <div>
+          <SplitTitle
+            text="GFinance"
+            className="text-[clamp(64px,8.2vw,128px)] leading-[.9] tracking-[-.03em] max-[899px]:text-[17vw]"
+          />
+          <p className="mt-5 max-w-[400px] text-[17px] leading-[1.55] text-muted max-[899px]:mt-3 max-[899px]:text-[15px]">
+            App mobile para registrar o que entra, o que sai e quem ainda deve, sem planilha.
+          </p>
+          <ul className="mt-6 flex flex-wrap gap-2 text-[13px] text-ink max-[899px]:mt-4" aria-label="Resumo do projeto">
+            {['App mobile', 'React Native', '2026'].map((t) => (
+              <li key={t} className="rounded-full border border-line bg-bg/60 px-3 py-1.5">{t}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }
