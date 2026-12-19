@@ -23,7 +23,7 @@ export default function HeroTitle({ className = "" }) {
 
       <h1
         aria-label={WORDS.join(" ")}
-        className="text-ink"
+        className="text-ink min-[1000px]:text-[min(6.6vw,94px)]"
       >
         {WORDS.map((word, i) => (
           <span key={i} aria-hidden="true">

@@ -14,14 +14,14 @@ function App() {
       {/* topo do site */}
       <section id="inicio" className="topo-do-site text-ink pt-6 pb-20">
         <div className="mx-auto mt-8 grid max-w-[1360px] grid-cols-1 gap-4 min-[1000px]:grid-cols-12">
-          <div className="flex flex-col justify-center py-7 min-[1000px]:col-span-7">
+          <div className="flex flex-col justify-center py-7 min-[1000px]:col-span-6">
             <HeroTitle />
             <div className="flex flex-wrap gap-4 mt-7">
               <MagneticButton href="#contato">Entre em contato</MagneticButton>
               <MagneticButton href="#">Download currículo</MagneticButton>
             </div>
           </div>
-          <HeroPortrait className="min-[1000px]:col-span-5" />
+          <HeroPortrait className="min-[1000px]:col-span-6" />
         </div>
       </section>
       <section id="sobre" aria-label="Sobre" className="scroll-mt-24">
