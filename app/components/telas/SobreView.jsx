@@ -65,8 +65,8 @@ function Frase({ embed }) {
 }
 
 // Frase de destaque da coluna de texto: a segunda frase acende palavra por palavra conforme a rolagem.
-const DESTAQUE_1 = 'Gosto de entender como as pessoas usam as coisas.';
-const DESTAQUE_2 = 'Por isso faço apps, telas e APIs pensados para *quem vai usar.';
+const DESTAQUE_1 = 'Aprendo construindo:';
+const DESTAQUE_2 = 'cada projeto me deixa *melhor no próximo.';
 
 function Destaque() {
   const p = useRef(null);
@@ -85,11 +85,11 @@ function Destaque() {
     });
   }, []);
   return (
-    <p ref={p} className="t-stm mb-6 max-w-160 font-display text-[clamp(30px,2.9vw,42px)] leading-[1.15] tracking-[-.01em]" style={{ '--stm-dim': '#4a4945' }}>
+    <p ref={p} className="t-stm mb-6 max-w-160 font-display text-[40px] leading-[1.12] tracking-[-.01em]" style={{ '--stm-dim': '#4a4945' }}>
       {DESTAQUE_1}{' '}
       {DESTAQUE_2.split(' ').map((w, i) => (
         <span key={i}>
-          <span className={`w ${w.startsWith('*') ? 'acc italic' : ''}`}>{w.replace('*', '')}</span>{' '}
+          <span className={`w ${w.startsWith('*') ? 'acc' : ''}`}>{w.replace('*', '')}</span>{' '}
         </span>
       ))}
     </p>
@@ -104,13 +104,16 @@ function Retrato() {
   };
   return (
     <div
-      className="t-port t-rise relative h-160 overflow-hidden rounded-[30px] border border-line bg-[radial-gradient(70%_60%_at_50%_62%,#222220,#161615)] max-[899px]:h-130"
+      className="t-port t-rise relative h-160 overflow-hidden ph-card rounded-[30px] border border-line max-[899px]:h-130"
       data-cursor="Desenho"
       onPointerMove={mover}
       onPointerEnter={(e) => { mover(e); e.currentTarget.classList.add('on'); }}
       onPointerLeave={(e) => e.currentTarget.classList.remove('on')}
     >
-      <img src="/portfolio/foto.webp" alt="Foto de Rafaella Godoi" width="864" height="1152" className="absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2" />
+      <div className="ph-fig absolute bottom-0 left-1/2 aspect-[3/4] h-full -translate-x-1/2">
+        <img src="/portfolio/foto.webp" alt="Foto de Rafaella Godoi" width="864" height="1152" className="ph-img size-full" />
+      </div>
+      <div className="ph-grain" aria-hidden="true" />
       <div className="t-lens" aria-hidden="true">
         <img src="/portfolio/desenho.webp" alt="" width="864" height="1152" className="absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2" />
       </div>
@@ -131,7 +134,7 @@ export default function SobreView({ embed = false }) {
         <div className="t-rise">
           <Destaque />
           <p className="mb-4 max-w-140 text-[19px] text-muted">Estudo <strong className="font-semibold">Análise e Desenvolvimento de Sistemas</strong> no IFPE Campus Garanhuns, com conclusão prevista para 2029.</p>
-          <p className="mb-4 max-w-140 text-[19px] text-muted">Faço apps em React Native, APIs com Spring Boot e design de telas testadas com usuários. Uso IA no meu fluxo com o Claude Code e estou aprendendo a criar agentes.</p>
+          <p className="mb-4 max-w-140 text-[19px] text-muted">Faço apps em React Native, APIs com Spring Boot e design de telas testadas com usuários. Uso IA no meu fluxo com o Claude Code.</p>
           <dl className="mt-8.5 grid grid-cols-3 border-t border-line">
             <div className="flex flex-col-reverse pt-4.5">
               <dt className="text-sm text-muted">lugar · Hack Garanhuns Tech</dt>

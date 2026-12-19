@@ -228,11 +228,12 @@ export default function HeroPortrait({ className = "" }) {
       data-own-cursor
       ref={cardRef}
       aria-label="Foto de Rafaella; passe o mouse para revelar o desenho dela"
-      className={`relative aspect-square w-full self-center touch-pan-y overflow-hidden rounded-[28px] border border-line bg-[radial-gradient(70%_60%_at_50%_62%,#222220,#161615)] cursor-none [@media(hover:none)]:cursor-auto ${className}`}
+      className={`relative aspect-square w-full self-center touch-pan-y overflow-hidden ph-card rounded-[28px] border border-line cursor-none [@media(hover:none)]:cursor-auto ${className}`}
     >
-      <div ref={figRef} className="pointer-events-none absolute bottom-0 left-1/2 aspect-[3/4] h-full -translate-x-1/2">
-        <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
+      <div ref={figRef} className="ph-fig pointer-events-none absolute bottom-0 left-1/2 aspect-[3/4] h-full -translate-x-1/2">
+        <canvas ref={canvasRef} aria-hidden="true" className="ph-img absolute inset-0 size-full" />
       </div>
+      <div className="ph-grain" aria-hidden="true" />
 
       <span
         className={`absolute bottom-[18px] left-[18px] z-[3] flex items-center gap-2 rounded-full border border-line bg-[rgba(17,17,16,.82)] px-3.5 py-[9px] font-body text-[13px] text-ink transition-[opacity,transform] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${
