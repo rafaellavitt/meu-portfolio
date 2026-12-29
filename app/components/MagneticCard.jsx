@@ -47,16 +47,15 @@ export default function MagneticCard({ children, className = "" }) {
           className="absolute inset-0 rounded-2xl transition-opacity duration-300"
           style={{
             opacity,
-            background: `radial-gradient(250px circle at ${pos.x}px ${pos.y}px, transparent 70%)`,
+            background: `radial-gradient(250px circle at ${pos.x}px ${pos.y}px, rgba(140,194,31,.18), transparent 70%)`,
           }}
         />
 
-        <div className="relative rounded-2xl bg-[#4b3172] h-full overflow-hidden">
+        <div className="relative rounded-2xl bg-card border border-line h-full overflow-hidden">
           <div
             className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-300"
             style={{
               opacity: opacity * 0.5,
-              background: `radial-gradient(500px circle at ${pos.x}px ${pos.y}px, #a285bd, transparent 70%)`,
             }}
           />
           <div className="relative z-10 w-full h-full flex items-center justify-center text-center">
